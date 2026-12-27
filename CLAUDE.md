@@ -97,7 +97,8 @@ shows where the snowman could go.
 
 Commands: `npm start` (serve the game), `npm test`, `npm run generate`, `npm run art`,
 `npm run package` (makes `dist/humbug-square.zip` for itch.io, where the game's size is 960x540).
-`tools/cover.html` draws the itch.io cover image: open it through `npm start`.
+`tools/cover.html` draws the itch.io cover image and `tools/itch-page.html` the pictures for that page's theme:
+open them through `npm start`.
 
 ## Art direction
 

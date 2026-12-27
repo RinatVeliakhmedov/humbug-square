@@ -1,0 +1,94 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Pictures for the itch.io page</title>
+<!-- Draws the pictures for the itch.io page's theme from the game's own sprites: the banner, the background
+     (which repeats sideways) and what is behind the Run button. Run npm start, open /tools/itch-page.html
+     and save them. Theme colors: background #a9b7e6, column #2d2f60, text #f6f8ff, links #ffd25e,
+     buttons #ea4f55. -->
+<style>body { background: #888; } canvas { display: block; margin: 10px; }</style>
+<base href="/">
+<canvas id="banner"></canvas>
+<canvas id="background"></canvas>
+<canvas id="embed"></canvas>
+<script type="module">
+import { HEADS, image, loadAssets, sprite, spritePart } from '/src/assets.js';
+import { LAMPS, STAR, TREE, TREE_LIGHTS, cellX, footY } from '/src/layout.js';
+
+await loadAssets();
+const NIGHT = '#2d2f60'; // also the color of the page's column
+const SNOW = '#a9b7e6'; // also the color of the page around it
+let seed = 11;
+const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const dot = (ctx, color, x, y, w = 1, h = 1) => { ctx.fillStyle = color; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+
+// Draws at the game's own size and shows it twice as large.
+function picture(id, w, h, paint) {
+  const small = Object.assign(document.createElement('canvas'), { width: w, height: h });
+  paint(small.getContext('2d'));
+  const canvas = Object.assign(document.getElementById(id), { width: w * 2, height: h * 2 });
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(small, 0, 0, w * 2, h * 2);
+}
+function stars(ctx, w, h, count) {
+  for (let i = 0; i < count; i++) dot(ctx, i % 3 ? '#5a64a6' : '#d3dcf6', random() * w, random() * h);
+}
+function person(ctx, name, x, y, sheet) {
+  sprite(ctx, 'shadow', x, y);
+  sprite(ctx, name, x, y, { sheet });
+}
+
+picture('banner', 480, 100, (ctx) => {
+  dot(ctx, NIGHT, 0, 0, 480, 100);
+  stars(ctx, 480, 96, 90);
+  // the moon, cut out of the sky
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(408.5, 25.5, 5.4, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.drawImage(image('sky_light'), 69, 3, 11, 11, 403, 20, 11, 11);
+  ctx.restore();
+  spritePart(ctx, 'kid_2_idle_0', HEADS.kid, 124 + 161, 16 + 21, 'people_grey');
+  sprite(ctx, 'logo', 124, 16);
+  sprite(ctx, 'cat_sit_down_1', 152, 21);
+});
+
+const TILE = 446; // from the first house to the last whole one
+const STREET = 62;
+picture('background', TILE, 330, (ctx) => {
+  dot(ctx, NIGHT, 0, 0, TILE, STREET + 20);
+  stars(ctx, TILE, STREET, 60);
+  ctx.drawImage(image('sky_light'), 0, 14, TILE, 46, 0, STREET + 14, TILE, 46);
+  ctx.drawImage(image('town_lit'), 0, 0, TILE, 72, 0, STREET, TILE, 72);
+  dot(ctx, SNOW, 0, STREET + 72, TILE, 330);
+  for (let i = 0; i < 46; i++) {
+    // drifts, carried on from one edge to the other
+    const [x, y, w] = [random() * TILE, STREET + 78 + random() * 175, 20 + random() * 70];
+    for (const shift of [-TILE, 0, TILE]) dot(ctx, i % 2 ? '#b4c0ea' : '#c1ccf0', x + shift, y, Math.round(w), 2 + (i % 3));
+  }
+  for (const { x, y } of LAMPS) sprite(ctx, 'lamp_on', x, y + STREET);
+  const at = (y) => STREET + y;
+  person(ctx, 'kid_0_cheer_0', 40, at(112));
+  person(ctx, 'adult_1_cheer_0', 84, at(128));
+  person(ctx, 'teen_1_cheer_0', 176, at(110));
+  person(ctx, 'snowman', 226, at(140));
+  person(ctx, 'kid_2_cheer_0', 282, at(116));
+  person(ctx, 'adult_0_idle_0', 326, at(134));
+  person(ctx, 'teen_2_cheer_0', 404, at(114));
+  person(ctx, 'roller_15', 130, at(156));
+  sprite(ctx, 'ball', 250, at(84));
+  sprite(ctx, 'ball', 116, at(94));
+});
+
+picture('embed', 480, 270, (ctx) => {
+  ctx.drawImage(image('sky_light'), 0, 0);
+  ctx.drawImage(image('town_lit'), 0, 0);
+  for (const { x, y } of LAMPS) sprite(ctx, 'lamp_on', x, y);
+  sprite(ctx, 'tree', TREE.x, TREE.y);
+  TREE_LIGHTS.forEach(([x, y], i) => dot(ctx, ['#ffd25e', '#ea4f55', '#63bdf0', '#8fd06a'][i % 4], x, y, 2, 2));
+  sprite(ctx, 'star_on', STAR.x, STAR.y);
+  const grumps = [['teen_1', 1, 1], ['adult_0', 4, 0], ['kid_1', 6, 1], ['kid_0', 0, 4], ['adult_2', 7, 4], ['adult_1', 2, 6], ['teen_0', 4, 6], ['kid_2', 6, 7]];
+  for (const [name, col, row] of grumps) person(ctx, `${name}_idle_0`, cellX(col), footY(row), 'people_grey');
+});
+window.done = true;
+</script>
