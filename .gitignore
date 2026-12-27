@@ -1,0 +1,7 @@
+node_modules/
+.claude/settings.local.json
+art/out/
+art/_feedback/
+dist/
+# session logs and the history from before it was flattened
+private/

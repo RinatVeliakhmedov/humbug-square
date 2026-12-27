@@ -1,0 +1,18 @@
+{
+  "name": "humbug-square",
+  "version": "1.0.0",
+  "description": "A Christmas chain-reaction puzzle: one snowball, one grumpy town",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.js",
+    "test": "node --test",
+    "generate": "node tools/generate.js",
+    "art": "node tools/build-art.js",
+    "package": "node tools/package.js"
+  },
+  "devDependencies": {
+    "pxl-pixelart": "github:augusto-scarvalho/tare.tools.pxl#9a0634b75771b261dfaba75110d9f0f2d457fed5"
+  }
+}

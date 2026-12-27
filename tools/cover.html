@@ -1,0 +1,97 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Cover image</title>
+<!-- Draws the itch.io cover (630x500) from the game's own sprites. Run npm start, open /tools/cover.html
+     and save the picture. -->
+<canvas id="cover" width="630" height="500"></canvas>
+<base href="/">
+<script type="module">
+import { image, loadAssets, sprite, spritePart } from '/src/assets.js';
+
+await loadAssets();
+const [W, H] = [315, 250];
+const small = document.createElement('canvas');
+small.width = W;
+small.height = H;
+const ctx = small.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+
+const LEFT = 88; // which part of the street shows
+const STREET = 84; // how far down it stands
+let seed = 7;
+const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// night sky, then the street and its snow
+ctx.fillStyle = '#2d2f60';
+ctx.fillRect(0, 0, W, H);
+for (let i = 0; i < 60; i++) {
+  ctx.fillStyle = i % 3 ? '#5a64a6' : '#d3dcf6';
+  ctx.fillRect(Math.floor(random() * W), Math.floor(random() * STREET), 1, 1);
+}
+ctx.drawImage(image('sky_light'), LEFT, 12, W, 48, 0, STREET + 12, W, 48);
+ctx.drawImage(image('town_lit'), LEFT, 0, W, 72, 0, STREET, W, 72);
+ctx.fillStyle = '#a9b7e6';
+ctx.fillRect(0, STREET + 72, W, H);
+for (let i = 0; i < 26; i++) {
+  const [x, y, w] = [random() * W, STREET + 76 + random() * 90, 20 + random() * 60];
+  ctx.fillStyle = i % 2 ? '#b4c0ea' : '#c1ccf0';
+  ctx.fillRect(Math.round(x - w / 2), Math.round(y), Math.round(w), 2 + (i % 3));
+}
+for (const x of [124, 345]) sprite(ctx, 'lamp_on', x - LEFT, STREET + 74);
+ctx.fillStyle = '#1b1a3a'; // the clock at midnight
+ctx.fillRect(239 - LEFT, STREET + 21, 1, 5);
+sprite(ctx, 'scrooge_shout', 287 - LEFT, STREET + 19);
+sprite(ctx, 'cat_sit_down_1', 178 - LEFT, STREET + 22);
+
+const ball = (x, y, dx, dy) => {
+  for (const [behind, alpha] of [[14, 0.25], [7, 0.5]]) sprite(ctx, 'ball', x - dx * behind, y - dy * behind, { alpha });
+  sprite(ctx, 'ball', x, y);
+};
+const burst = (x, y, count, reach) => {
+  for (let i = 0; i < count; i++) {
+    const [angle, far] = [random() * 6.3, reach * Math.sqrt(random())];
+    ctx.fillStyle = ['#f6f8ff', '#f6f8ff', '#7f8dcb', '#5a64a6'][i % 4];
+    const size = 1 + (i % 3 === 0);
+    ctx.fillRect(Math.round(x + Math.cos(angle) * far), Math.round(y + Math.sin(angle) * far * 0.7), size, size);
+  }
+};
+const person = (name, x, y, options) => {
+  sprite(ctx, 'shadow', x, y);
+  sprite(ctx, name, x, y, options);
+};
+const grey = { sheet: 'people_grey' };
+
+person('teen_0_idle_0', 24, 186, grey);
+person('adult_1_throw', 74, 182);
+person('kid_1_idle_0', 246, 184, grey);
+person('adult_2_idle_0', 292, 190, grey);
+person('teen_1_cheer_0', 122, 178);
+burst(196, 184, 70, 26);
+person('teen_2_hit', 196, 192);
+sprite(ctx, 'splat', 196, 173);
+person('kid_0_throw', 48, 232);
+person('adult_0_cheer_0', 104, 236);
+person('kid_2_cheer_0', 262, 236);
+person('adult_1_idle_0', 222, 240, grey);
+sprite(ctx, 'shadow', 162, 238);
+sprite(ctx, 'roller_15', 162, 240);
+ball(28, 214, -0.7, 0.2);
+ball(158, 160, 1, 0.15);
+ball(243, 212, -0.9, 0.15);
+sprite(ctx, 'note_a', 92, 146);
+sprite(ctx, 'note_b', 140, 142);
+sprite(ctx, 'note_d', 280, 204);
+
+spritePart(ctx, 'kid_2_idle_0', { x: 8, y: 18, w: 18, h: 18 }, 42 + 161, 6 + 21, 'people_grey');
+sprite(ctx, 'logo', 42, 4);
+for (let i = 0; i < 90; i++) {
+  ctx.fillStyle = '#f6f8ff';
+  const size = i % 5 === 0 ? 2 : 1;
+  ctx.fillRect(Math.floor(random() * W), Math.floor(random() * H), size, size);
+}
+
+const cover = document.getElementById('cover').getContext('2d');
+cover.imageSmoothingEnabled = false;
+cover.drawImage(small, 0, 0, W * 2, H * 2);
+window.done = true;
+</script>
