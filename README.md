@@ -3,6 +3,8 @@
 It's Christmas Eve, and nobody in the square is in the mood. You have one snowball. Whoever it hits throws one too,
 so find the throw that gets the whole town to join in.
 
+**[Play it in your browser on itch.io](https://ri-v.itch.io/humbug-square)**
+
 ![A chain reaction, with eight of nine people joined in](docs/chain.png)
 
 A small browser puzzle game with 15 levels, made for
